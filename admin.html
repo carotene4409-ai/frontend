@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Quản Trị Vương Quốc Gold</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+<script src="assets/js/api-client.js"></script>
+
+<style>
+/* ==========================================================
+   THIẾT KẾ HỆ THỐNG — "LIQUID GOLD GLASS"
+   Token màu / chữ / bo góc dùng chung toàn trang
+   ========================================================== */
+:root{
+    --void:#07080d;
+    --void-2:#0c0e18;
+    --glass:rgba(21,23,36,.56);
+    --glass-strong:rgba(21,23,36,.82);
+    --glass-border:rgba(255,255,255,.09);
+    --glass-hi:rgba(255,255,255,.07);
+
+    --gold-1:#ffe37a;
+    --gold-2:#ffcc00;
+    --gold-3:#e0900a;
+    --jade-1:#7cf3d3;
+    --jade-2:#22c99e;
+    --jade-3:#0f8a6c;
+    --blood-1:#ff8d97;
+    --blood-2:#ef4a5a;
+    --blood-3:#b32436;
+    --sky-1:#9fc0ff;
+    --sky-2:#4d7cff;
+
+    --ink:#f3f1ea;
+    --ink-dim:#a49fb8;
+    --ink-faint:#666080;
+
+    --r-lg:22px;
+    --r-md:16px;
+    --r-sm:11px;
+    --ease-liquid:cubic-bezier(.34,1.56,.64,1);
+    --ease-soft:cubic-bezier(.22,1,.36,1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+    font-family:'Be Vietnam Pro',-apple-system,sans-serif;
+    background:var(--void);
+    color:var(--ink);
+    min-height:100vh;
+    overflow-x:hidden;
+    position:relative;
+}
+button,input,select,textarea{font-family:inherit;color:inherit;}
+button{cursor:pointer;}
+::selection{background:rgba(255,204,0,.35);}
+:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px;border-radius:6px;}
+.num{font-family:'Space Grotesk',monospace;}
+
+@media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important;transition-duration:.001ms !important;}
+}
+
+/* ---------- nền liquid (blob ánh sáng trôi) ---------- */
+.bg-blobs{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.35;mix-blend-mode:screen;}
+.blob.b1{width:520px;height:520px;background:radial-gradient(circle,var(--gold-3),transparent 70%);top:-160px;left:-120px;animation:drift1 26s ease-in-out infinite;}
+.blob.b2{width:460px;height:460px;background:radial-gradient(circle,var(--jade-3),transparent 70%);bottom:-160px;right:-100px;animation:drift2 32s ease-in-out infinite;}
+.blob.b3{width:380px;height:380px;background:radial-gradient(circle,var(--sky-2),transparent 70%);top:40%;left:50%;animation:drift3 38s ease-in-out infinite;opacity:.22;}
+@keyframes drift1{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(80px,60px) scale(1.15);}}
+@keyframes drift2{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(-70px,-50px) scale(1.1);}}
+@keyframes drift3{0%,100%{transform:translate(-50%,-50%) scale(1);}50%{transform:translate(-45%,-55%) scale(1.25);}}
+
+/* ---------- lớp kính chung ---------- */
+.glass{
+    background:var(--glass);
+    -webkit-backdrop-filter:blur(22px) saturate(160%);
+    backdrop-filter:blur(22px) saturate(160%);
+    border:1px solid var(--glass-border);
+    box-shadow:0 10px 34px rgba(0,0,0,.4), inset 0 1px 0 var(--glass-hi);
+}
+
+/* ==========================================================
+   MÀN HÌNH ĐĂNG NHẬP ADMIN
+   ========================================================== */
+.login-gate{
+    position:fixed;inset:0;z-index:50;
+    display:flex;align-items:center;justify-content:center;
+    padding:24px;
+    transition:opacity .42s var(--ease-soft), filter .42s var(--ease-soft);
+}
+.login-gate.gate-leave{opacity:0;filter:blur(12px);pointer-events:none;}
+.login-card{
+    width:100%;max-width:360px;border-radius:var(--r-lg);
+    padding:36px 30px 30px;text-align:center;position:relative;
+}
+.login-card.shake{animation:shake .45s;}
+@keyframes shake{10%,90%{transform:translateX(-2px);}20%,80%{transform:translateX(4px);}30%,50%,70%{transform:translateX(-8px);}40%,60%{transform:translateX(8px);}}
+.seal{
+    width:74px;height:74px;border-radius:50%;margin:0 auto 18px;
+    display:flex;align-items:center;justify-content:center;font-size:32px;
+    background:radial-gradient(circle at 32% 28%, var(--gold-1), var(--gold-2) 45%, var(--gold-3) 100%);
+    box-shadow:0 0 0 1px rgba(255,255,255,.25) inset, 0 10px 26px rgba(224,144,10,.35);
+}
+.login-card h1{font-size:19px;letter-spacing:.4px;margin-bottom:4px;}
+.login-card p{color:var(--ink-dim);font-size:12.5px;margin-bottom:22px;}
+.field{text-align:left;margin-bottom:14px;}
+.field label{display:block;font-size:11.5px;color:var(--ink-dim);margin-bottom:6px;font-weight:600;letter-spacing:.2px;}
+.field input,.field select,.field textarea{
+    width:100%;padding:12px 14px;border-radius:var(--r-sm);
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+    color:var(--ink);font-size:14px;transition:border-color .2s,background .2s;
+}
+.field input::placeholder,.field textarea::placeholder{color:var(--ink-faint);}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold-2);background:rgba(255,255,255,.08);outline:none;}
+.field-hint{font-size:11px;color:var(--ink-faint);margin-top:5px;}
+
+/* ---------- nút bấm ---------- */
+.btn{
+    border:none;border-radius:var(--r-sm);padding:12px 18px;font-weight:700;font-size:13.5px;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    transition:transform .16s var(--ease-liquid), filter .2s, box-shadow .2s;
+    letter-spacing:.2px;
+}
+.btn:active{transform:scale(.96);}
+.btn-block{width:100%;}
+.btn-primary{background:linear-gradient(135deg,var(--gold-1),var(--gold-2) 55%,var(--gold-3));color:#241a00;box-shadow:0 6px 18px rgba(255,204,0,.25);}
+.btn-primary:hover{filter:brightness(1.08);}
+.btn-success{background:linear-gradient(135deg,var(--jade-1),var(--jade-2));color:#012f24;box-shadow:0 6px 18px rgba(34,201,158,.22);}
+.btn-danger{background:linear-gradient(135deg,var(--blood-1),var(--blood-2));color:#2a0407;box-shadow:0 6px 18px rgba(239,74,90,.22);}
+.btn-ghost{background:rgba(255,255,255,.06);color:var(--ink);border:1px solid rgba(255,255,255,.1);}
+.btn-ghost:hover{background:rgba(255,255,255,.12);}
+.btn-ghost.is-active{background:rgba(255,204,0,.16);border-color:var(--gold-2);color:var(--gold-1);}
+.btn-sm{padding:8px 12px;font-size:12px;}
+.btn-xs{padding:6px 10px;font-size:11px;border-radius:9px;}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+
+/* ==========================================================
+   BỐ CỤC CHÍNH
+   ========================================================== */
+.app-shell{position:relative;z-index:1;display:flex;min-height:100vh;}
+.app-shell[hidden]{display:none;}
+
+/* ---------- sidebar (desktop) ---------- */
+.sidebar{
+    width:266px;flex-shrink:0;min-height:100vh;position:sticky;top:0;
+    display:flex;flex-direction:column;padding:22px 16px;
+    border-radius:0 26px 26px 0;
+}
+.brand{display:flex;align-items:center;gap:12px;padding:6px 8px 22px;}
+.brand .mark{
+    width:42px;height:42px;border-radius:13px;flex-shrink:0;
+    background:radial-gradient(circle at 32% 28%, var(--gold-1), var(--gold-2) 45%, var(--gold-3) 100%);
+    display:flex;align-items:center;justify-content:center;font-size:20px;
+    box-shadow:0 6px 16px rgba(224,144,10,.3);
+}
+.brand .word{line-height:1.15;}
+.brand .word b{display:block;font-size:14px;letter-spacing:.3px;}
+.brand .word span{display:block;font-size:10.5px;color:var(--ink-dim);letter-spacing:1.6px;}
+
+.side-nav{position:relative;display:flex;flex-direction:column;gap:4px;flex:1;}
+.nav-indicator{
+    position:absolute;left:0;top:0;width:100%;height:46px;border-radius:var(--r-sm);
+    background:linear-gradient(120deg, rgba(255,204,0,.22), rgba(255,204,0,.08));
+    border:1px solid rgba(255,204,0,.35);
+    box-shadow:0 4px 18px rgba(255,204,0,.15);
+    transition:transform .5s var(--ease-liquid), height .3s var(--ease-liquid);
+    z-index:0;
+}
+.nav-item{
+    position:relative;z-index:1;background:none;border:none;width:100%;
+    display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:var(--r-sm);
+    color:var(--ink-dim);font-weight:600;font-size:13.5px;text-align:left;
+    transition:color .25s;
+}
+.nav-item .ico{font-size:17px;width:20px;text-align:center;filter:grayscale(.4);transition:filter .25s;}
+.nav-item:hover{color:var(--ink);}
+.nav-item.active{color:var(--gold-1);}
+.nav-item.active .ico{filter:none;}
+.sidebar-foot{padding-top:14px;border-top:1px solid rgba(255,255,255,.08);margin-top:10px;}
+.nav-item.logout{color:var(--blood-1);}
+.nav-item.logout:hover{color:var(--blood-1);background:rgba(239,74,90,.1);}
+
+/* ---------- cột chính ---------- */
+.main-col{flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{
+    position:sticky;top:0;z-index:5;margin:18px 22px 0;border-radius:var(--r-md);
+    padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.topbar-title{font-size:16px;font-weight:700;letter-spacing:.2px;}
+.topbar-right{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink-dim);}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--blood-2);flex-shrink:0;transition:background .3s;}
+.live-dot.online{background:var(--jade-2);box-shadow:0 0 8px var(--jade-2);animation:pulseDot 2s infinite;}
+@keyframes pulseDot{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+.content{flex:1;padding:20px 22px 110px;max-width:1180px;width:100%;margin:0 auto;}
+.panel{display:none;}
+.panel.active{display:block;animation:panelIn .5s var(--ease-soft);}
+@keyframes panelIn{from{opacity:0;transform:translateY(16px) scale(.985);filter:blur(6px);}to{opacity:1;transform:none;filter:blur(0);}}
+
+.section-head{margin-bottom:16px;}
+.section-head h2{font-size:20px;font-weight:800;margin-bottom:3px;}
+.section-head p{font-size:12.5px;color:var(--ink-dim);}
+
+.card{border-radius:var(--r-lg);padding:20px;margin-bottom:16px;}
+.card-title{font-size:13.5px;font-weight:700;color:var(--gold-1);margin-bottom:14px;display:flex;align-items:center;gap:8px;letter-spacing:.2px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* ---------- thẻ thống kê dashboard ---------- */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px;margin-bottom:16px;}
+.stat-card{
+    border-radius:var(--r-md);padding:16px 16px 14px;position:relative;overflow:hidden;
+}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent,var(--gold-2));}
+.stat-card .ico{font-size:18px;margin-bottom:10px;opacity:.85;}
+.stat-card .num{font-size:24px;font-weight:700;line-height:1;}
+.stat-card .lbl{font-size:11px;color:var(--ink-dim);margin-top:6px;}
+
+.activity-list{display:flex;flex-direction:column;gap:8px;}
+.activity-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:var(--r-sm);background:rgba(255,255,255,.035);font-size:12.5px;}
+.activity-row .a-user{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.activity-row .a-amount{color:var(--gold-1);font-weight:700;font-family:'Space Grotesk',monospace;white-space:nowrap;}
+
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:700;letter-spacing:.2px;white-space:nowrap;}
+.badge-gold{background:rgba(255,204,0,.16);color:var(--gold-1);}
+.badge-jade{background:rgba(34,201,158,.16);color:var(--jade-1);}
+.badge-blood{background:rgba(239,74,90,.16);color:var(--blood-1);}
+
+.empty-state{padding:34px 16px;text-align:center;color:var(--ink-faint);font-size:12.5px;}
+
+/* ---------- danh sách hàng chung (câu hỏi / giftcode / xếp hạng / giao dịch) ---------- */
+.row-list{display:flex;flex-direction:column;gap:9px;}
+.qa-row,.gc-row,.tx-row,.lb-row,.inbox-item{
+    background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);
+    border-radius:var(--r-sm);padding:13px 14px;
+}
+.qa-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.qa-text b{font-size:13px;display:block;margin-bottom:4px;}
+.qa-opts{font-size:11.5px;color:var(--ink-dim);line-height:1.6;}
+.qa-correct{font-size:11px;color:var(--jade-1);margin-top:3px;font-weight:600;}
+
+.gc-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.gc-code{font-family:'Space Grotesk',monospace;font-weight:700;color:var(--gold-1);font-size:14px;letter-spacing:.5px;}
+.gc-meta{font-size:11.5px;color:var(--ink-dim);flex:1;margin-left:14px;}
+
+.lb-row{display:flex;align-items:center;gap:12px;}
+.lb-rank{width:32px;text-align:center;font-size:15px;font-weight:700;color:var(--gold-1);flex-shrink:0;}
+.lb-user{flex:1;font-weight:600;font-size:13px;}
+.lb-score{color:var(--jade-1);font-weight:700;font-size:12.5px;font-family:'Space Grotesk',monospace;}
+
+.tx-row .tx-main{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:5px;}
+.tx-sub{font-size:11.5px;color:var(--ink-dim);margin-bottom:8px;}
+.tx-time{font-size:10.5px;color:var(--ink-faint);margin-bottom:9px;}
+.tx-actions{display:flex;gap:6px;flex-wrap:wrap;}
+
+.inbox-item .ii-top{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;font-size:13px;}
+.ii-phone{color:var(--ink-dim);font-size:11.5px;}
+.ii-amount{color:var(--gold-1);font-weight:700;font-size:14px;margin-bottom:4px;}
+.ii-vnd{color:var(--ink-dim);font-weight:400;font-size:11.5px;}
+.ii-method,.ii-time{font-size:11.5px;color:var(--ink-dim);margin-bottom:3px;}
+.inbox-item .btn{margin-top:8px;}
+
+.lookup-card{background:rgba(255,255,255,.04);border-radius:var(--r-sm);padding:14px;margin-top:12px;}
+.lu-row{display:flex;justify-content:space-between;padding:6px 0;font-size:12.5px;border-bottom:1px dashed rgba(255,255,255,.07);}
+.lu-row:last-child{border-bottom:none;}
+
+.chat-preview{max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:4px;}
+.chat-line{font-size:12.5px;background:rgba(255,255,255,.035);padding:9px 12px;border-radius:var(--r-sm);}
+.chat-line b{color:var(--sky-1);margin-right:5px;}
+
+.danger-zone{border-color:rgba(239,74,90,.3) !important;}
+.danger-zone .card-title{color:var(--blood-1);}
+.danger-desc{font-size:12px;color:var(--ink-dim);margin-bottom:14px;line-height:1.6;}
+
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;}
+.settings-row:last-child{border-bottom:none;}
+.settings-row span:first-child{color:var(--ink-dim);}
+.settings-row b{font-family:'Space Grotesk',monospace;font-size:12.5px;}
+
+/* ==========================================================
+   BOTTOM NAV (mobile)
+   ========================================================== */
+.bottom-nav{
+    display:none;position:fixed;left:14px;right:14px;bottom:14px;z-index:40;
+    border-radius:24px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+    align-items:center;justify-content:space-around;
+}
+.bn-indicator{
+    position:absolute;left:0;bottom:8px;height:52px;border-radius:16px;
+    background:linear-gradient(160deg, rgba(255,204,0,.24), rgba(255,204,0,.08));
+    border:1px solid rgba(255,204,0,.35);
+    transition:transform .5s var(--ease-liquid), width .4s var(--ease-liquid), opacity .25s;
+    z-index:0;
+}
+.bn-item{
+    position:relative;z-index:1;background:none;border:none;flex:1;
+    display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px;
+    color:var(--ink-dim);border-radius:16px;
+}
+.bn-item .ico{font-size:18px;filter:grayscale(.4);transition:filter .25s,transform .3s var(--ease-liquid);}
+.bn-item .lbl{font-size:9.5px;font-weight:700;}
+.bn-item.active{color:var(--gold-1);}
+.bn-item.active .ico{filter:none;transform:translateY(-1px) scale(1.08);}
+
+.more-sheet{
+    position:fixed;inset:0;z-index:45;display:flex;align-items:flex-end;justify-content:center;
+    opacity:0;pointer-events:none;transition:opacity .3s var(--ease-soft);
+}
+.more-sheet.show{opacity:1;pointer-events:auto;}
+.more-scrim{position:absolute;inset:0;background:rgba(4,5,10,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);}
+.more-panel{
+    position:relative;width:100%;max-width:520px;margin:0 14px calc(90px + env(safe-area-inset-bottom));
+    border-radius:var(--r-lg);padding:16px;
+    transform:translateY(16px) scale(.97);transition:transform .4s var(--ease-liquid);
+}
+.more-sheet.show .more-panel{transform:translateY(0) scale(1);}
+.more-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.more-item{
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:var(--r-sm);
+    padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);
+}
+.more-item .ico{font-size:20px;}
+.more-item .lbl{font-size:11px;font-weight:600;}
+.more-item:active{transform:scale(.95);}
+
+/* ==========================================================
+   TOAST / MODAL / THÔNG BÁO
+   ========================================================== */
+.toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,40px);
+    opacity:0;visibility:hidden;
+    background:var(--glass-strong);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+    border:1px solid var(--glass-border);border-radius:14px;padding:12px 20px;
+    font-size:13px;font-weight:600;z-index:80;
+    transition:transform .45s var(--ease-liquid), opacity .3s var(--ease-soft), visibility 0s linear .3s;
+    max-width:88vw;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.4);
+}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .45s var(--ease-liquid), opacity .3s var(--ease-soft);}
+.toast-jade{border-color:rgba(34,201,158,.4);color:var(--jade-1);}
+.toast-danger{border-color:rgba(239,74,90,.4);color:var(--blood-1);}
+.toast-warn{border-color:rgba(255,204,0,.4);color:var(--gold-1);}
+.toast-gold{border-color:rgba(255,204,0,.4);color:var(--gold-1);}
+
+.confirm-overlay{
+    position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;
+    padding:20px;opacity:0;pointer-events:none;transition:opacity .3s var(--ease-soft);
+}
+.confirm-overlay.show{opacity:1;pointer-events:auto;}
+.confirm-overlay .more-scrim{position:absolute;inset:0;}
+.confirm-box{position:relative;width:100%;max-width:360px;border-radius:var(--r-lg);padding:24px;text-align:center;transform:scale(.94);transition:transform .35s var(--ease-liquid);}
+.confirm-overlay.show .confirm-box{transform:scale(1);}
+.confirm-box h3{font-size:16px;margin-bottom:8px;}
+.confirm-box p{font-size:12.5px;color:var(--ink-dim);line-height:1.6;margin-bottom:16px;}
+.confirm-box input{margin-bottom:14px;}
+.confirm-actions{display:flex;gap:10px;}
+.confirm-actions .btn{flex:1;}
+
+.notify-popup{
+    position:fixed;top:18px;right:18px;left:auto;z-index:85;max-width:320px;
+    border-radius:var(--r-md);padding:14px 16px;border-color:rgba(239,74,90,.4) !important;
+    display:flex;gap:10px;align-items:flex-start;
+    transform:translateX(120%);transition:transform .5s var(--ease-liquid);
+    cursor:pointer;
+}
+.notify-popup.show{transform:translateX(0);}
+.notify-popup .np-ico{font-size:20px;}
+.notify-popup b{color:var(--blood-1);}
+.notify-popup .np-text{font-size:12.5px;line-height:1.5;}
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+@media (max-width:900px){
+    .sidebar{display:none;}
+    .bottom-nav{display:flex;}
+    .topbar{margin:14px 14px 0;}
+    .content{padding:16px 14px 110px;}
+    .grid-2{grid-template-columns:1fr;}
+    .notify-popup{left:14px;right:14px;max-width:none;}
+}
+@media (min-width:901px){
+    .more-sheet{display:none !important;}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-blobs" aria-hidden="true">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+</div>
+
+<!-- ==========================================================
+     CỔNG ĐĂNG NHẬP ADMIN
+     ========================================================== -->
+<div class="login-gate" id="loginGate">
+    <div class="login-card glass" id="loginCard">
+        <div class="seal">👑</div>
+        <h1>QUẢN TRỊ VƯƠNG QUỐC GOLD</h1>
+        <p>Nhập mật khẩu admin để tiếp tục</p>
+        <div class="field">
+            <label>Mật khẩu admin</label>
+            <input type="password" id="adminPassInput" placeholder="••••••••" autocomplete="off">
+        </div>
+        <button class="btn btn-primary btn-block" id="loginSubmitBtn">🔑 XÁC NHẬN</button>
+    </div>
+</div>
+
+<!-- ==========================================================
+     APP SHELL
+     ========================================================== -->
+<div class="app-shell" id="appShell" hidden>
+
+    <!-- Sidebar desktop -->
+    <aside class="sidebar glass">
+        <div class="brand">
+            <div class="mark">👑</div>
+            <div class="word"><b>Vương Quốc Gold</b><span>ADMIN PANEL</span></div>
+        </div>
+        <nav class="side-nav" id="sideNav">
+            <div class="nav-indicator" id="navIndicator"></div>
+        </nav>
+        <div class="sidebar-foot">
+            <button class="nav-item logout" id="logoutBtnSide"><span class="ico">🚪</span><span class="lbl">Đăng xuất</span></button>
+        </div>
+    </aside>
+
+    <div class="main-col">
+        <header class="topbar glass">
+            <div class="topbar-title" id="topbarTitle">Tổng quan</div>
+            <div class="topbar-right">
+                <span class="live-dot" id="connDot"></span>
+                <span id="connLabel">Đang kết nối...</span>
+            </div>
+        </header>
+
+        <main class="content" id="content">
+
+            <!-- ============== 1. DASHBOARD ============== -->
+            <section class="panel active" data-panel="dashboard">
+                <div class="section-head"><h2>📊 Tổng quan hệ thống</h2><p>Số liệu thời gian thực từ Firebase — Lang Lá TQB</p></div>
+
+                <div class="stat-grid">
+                    <div class="stat-card glass" style="--accent:var(--gold-2)"><div class="ico">👥</div><div class="num" id="statUsers">—</div><div class="lbl">Người chơi</div></div>
+                    <div class="stat-card glass" style="--accent:var(--gold-2)"><div class="ico">💰</div><div class="num" id="statGold">—</div><div class="lbl">Gold lưu hành</div></div>
+                    <div class="stat-card glass" style="--accent:var(--blood-2)"><div class="ico">🧾</div><div class="num" id="statPending">—</div><div class="lbl">Chờ duyệt rút</div></div>
+                    <div class="stat-card glass" style="--accent:var(--sky-2)"><div class="ico">📜</div><div class="num" id="statQuestions">—</div><div class="lbl">Câu hỏi</div></div>
+                    <div class="stat-card glass" style="--accent:var(--jade-2)"><div class="ico">🎁</div><div class="num" id="statGiftcodes">—</div><div class="lbl">Giftcode</div></div>
+                    <div class="stat-card glass" style="--accent:var(--sky-2)"><div class="ico">💬</div><div class="num" id="statMessages">—</div><div class="lbl">Tin nhắn</div></div>
+                </div>
+
+                <div class="card glass">
+                    <div class="card-title">🕒 Giao dịch gần đây</div>
+                    <div class="activity-list" id="recentActivityList"><div class="empty-state">⏳ Đang tải...</div></div>
+                </div>
+            </section>
+
+            <!-- ============== 2. NGƯỜI CHƠI / GOLD ============== -->
+            <section class="panel" data-panel="users">
+                <div class="section-head"><h2>💰 Người chơi &amp; Gold</h2><p>Cộng / trừ Gold và tra cứu nhanh một tài khoản</p></div>
+
+                <div class="card glass">
+                    <div class="card-title">⚡ THAO TÁC GOLD</div>
+                    <div class="field"><label>Tên tài khoản</label><input type="text" id="targetUser" placeholder="Nhập tài khoản..."></div>
+                    <div class="field"><label>Số Gold</label><input type="number" id="goldAmount" placeholder="Ví dụ: 100000000"></div>
+                    <div class="grid-2">
+                        <button class="btn btn-success" id="btnAddGold">➕ CỘNG GOLD</button>
+                        <button class="btn btn-danger" id="btnSubGold">➖ TRỪ GOLD</button>
+                    </div>
+                    <button class="btn btn-ghost btn-block" id="btnLookupUser" style="margin-top:10px;">🔍 TRA CỨU TÀI KHOẢN NÀY</button>
+                    <div id="userLookupResult"></div>
+                </div>
+            </section>
+
+            <!-- ============== 3. GIFTCODE ============== -->
+            <section class="panel" data-panel="giftcodes">
+                <div class="section-head"><h2>🎁 Giftcode</h2><p>Tạo mã tặng Gold và theo dõi lượt sử dụng</p></div>
+
+                <div class="card glass">
+                    <div class="card-title">✨ TẠO GIFTCODE MỚI</div>
+                    <div class="field"><label>Mã Giftcode</label><input type="text" id="giftCode" placeholder="VD: CHUCMUNG2026" style="text-transform:uppercase;"></div>
+                    <div class="grid-2">
+                        <div class="field"><label>Gold thưởng</label><input type="number" id="giftGold" placeholder="50000"></div>
+                        <div class="field"><label>Lượt dùng (0 = vô hạn)</label><input type="number" id="giftLimit" value="1"></div>
+                    </div>
+                    <button class="btn btn-primary btn-block" id="btnCreateGiftcode">🎁 TẠO NGAY</button>
+                </div>
+
+                <div class="card glass">
+                    <div class="card-title">📋 DANH SÁCH GIFTCODE (<span id="giftcodesCount">0</span>)</div>
+                    <div class="row-list" id="giftcodesList"><div class="empty-state">⏳ Đang tải...</div></div>
+                </div>
+            </section>
+
+            <!-- ============== 4. GIAO DỊCH / RÚT TIỀN ============== -->
+            <section class="panel" data-panel="transactions">
+                <div class="section-head"><h2>🧾 Giao dịch &amp; Rút tiền</h2><p>Duyệt yêu cầu rút tiền và xem lịch sử giao dịch</p></div>
+
+                <div class="card glass">
+                    <div class="card-title">📬 YÊU CẦU CHỜ DUYỆT (<span id="pendingCount">0</span>)</div>
+                    <div class="row-list" id="inboxList"><div class="empty-state">⏳ Đang tải...</div></div>
+                </div>
+
+                <div class="card glass">
+                    <div class="card-title">📜 LỊCH SỬ GIAO DỊCH (30 gần nhất)</div>
+                    <div class="row-list" id="txList"><div class="empty-state">⏳ Đang tải...</div></div>
+                </div>
+            </section>
+
+            <!-- ============== 5. CÂU HỎI ============== -->
+            <section class="panel" data-panel="questions">
+                <div class="section-head"><h2>📜 Ngân hàng câu hỏi</h2><p>Thêm câu hỏi cho Server 1 - Ai Là Vua</p></div>
+
+                <div class="card glass">
+                    <div class="card-title">➕ THÊM CÂU HỎI</div>
+                    <div class="field"><label>Nội dung câu hỏi</label><input type="text" id="qText" placeholder="Nhập câu hỏi..."></div>
+                    <div class="grid-2">
+                        <div class="field"><input type="text" id="qA" placeholder="Đáp án A"></div>
+                        <div class="field"><input type="text" id="qB" placeholder="Đáp án B"></div>
+                        <div class="field"><input type="text" id="qC" placeholder="Đáp án C"></div>
+                        <div class="field"><input type="text" id="qD" placeholder="Đáp án D"></div>
+                    </div>
+                    <div class="field">
+                        <label>Đáp án đúng</label>
+                        <select id="qCorrect">
+                            <option value="A">Đáp án A</option><option value="B">Đáp án B</option>
+                            <option value="C">Đáp án C</option><option value="D">Đáp án D</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary btn-block" id="btnAddQuestion">➕ THÊM LÊN SERVER</button>
+                </div>
+
+                <div class="card glass">
+                    <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;">
+                        <span>📋 DANH SÁCH (<span id="questionsCount">0</span>)</span>
+                        <button class="btn btn-danger btn-xs" id="btnResetQuestions">🗑️ Xóa tất cả</button>
+                    </div>
+                    <div class="row-list" id="questionsList"><div class="empty-state">⏳ Đang tải...</div></div>
+                </div>
+            </section>
+
+            <!-- ============== 6. XẾP HẠNG ============== -->
+            <section class="panel" data-panel="leaderboard">
+                <div class="section-head"><h2>🏆 Bảng xếp hạng</h2><p>Top điểm cao nhất server hiện tại</p></div>
+
+                <div class="card glass">
+                    <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;">
+                        <span>🥇 TOP 10</span>
+                        <button class="btn btn-danger btn-xs" id="btnResetLeaderboard">🗑️ Xóa bảng xếp hạng</button>
+                    </div>
+                    <div class="row-list" id="leaderboardList"><div class="empty-state">⏳ Đang tải...</div></div>
+                </div>
+            </section>
+
+            <!-- ============== 7. CHAT ============== -->
+            <section class="panel" data-panel="chat">
+                <div class="section-head"><h2>💬 Chat</h2><p>Xem tin nhắn gần đây và dọn dẹp khi cần</p></div>
+
+                <div class="card glass">
+                    <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;">
+                        <span>🗨️ 20 TIN NHẮN GẦN NHẤT (<span id="chatCount">0</span>)</span>
+                        <button class="btn btn-danger btn-xs" id="btnResetChat">🗑️ Xóa tất cả</button>
+                    </div>
+                    <div class="chat-preview" id="chatPreview"><div class="empty-state">⏳ Đang tải...</div></div>
+                </div>
+            </section>
+
+            <!-- ============== 8. HỆ THỐNG ============== -->
+            <section class="panel" data-panel="system">
+                <div class="section-head"><h2>🗑️ Vùng nguy hiểm</h2><p>Thao tác không thể hoàn tác — cân nhắc kỹ trước khi bấm</p></div>
+
+                <div class="card glass danger-zone">
+                    <div class="card-title">⚠️ RESET TOÀN BỘ TÀI KHOẢN GAME</div>
+                    <p class="danger-desc">Xóa vĩnh viễn toàn bộ dữ liệu người chơi trên Firebase (Gold, lịch sử rút...). Không thể khôi phục. Chỉ dùng khi làm lại server từ đầu.</p>
+                    <button class="btn btn-danger btn-block" id="btnResetAllUsers">⚠️ RESET TOÀN BỘ TÀI KHOẢN</button>
+                </div>
+            </section>
+
+            <!-- ============== 9. CÀI ĐẶT ============== -->
+            <section class="panel" data-panel="settings">
+                <div class="section-head"><h2>⚙️ Cài đặt</h2><p>Thông tin phiên đăng nhập &amp; kết nối</p></div>
+
+                <div class="card glass">
+                    <div class="card-title">🔗 KẾT NỐI</div>
+                    <div class="settings-row"><span>API Server</span><b id="setProjectId">—</b></div>
+                    <div class="settings-row"><span>Trạng thái</span><b id="setConnStatus">—</b></div>
+                    <div class="settings-row"><span>Đăng nhập lúc</span><b id="setLoginTime">—</b></div>
+                </div>
+
+                <div class="card glass">
+                    <div class="card-title">🔒 GHI CHÚ BẢO MẬT</div>
+                    <p class="danger-desc">Mật khẩu admin giờ được kiểm tra ở phía server (so sánh timing-safe với biến môi trường ADMIN_PASSWORD), phiên đăng nhập dùng JWT lưu tạm ở sessionStorage của tab này. Không còn lộ mật khẩu qua View Source như bản cũ.</p>
+                    <button class="btn btn-ghost btn-block" id="logoutBtnSettings">🚪 ĐĂNG XUẤT</button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Bottom nav mobile -->
+    <nav class="bottom-nav glass" id="bottomNav">
+        <div class="bn-indicator" id="bnIndicator"></div>
+    </nav>
+</div>
+
+<!-- More sheet (mobile overflow nav) -->
+<div class="more-sheet" id="moreSheet">
+    <div class="more-scrim" id="moreScrim"></div>
+    <div class="more-panel glass">
+        <div class="card-title">THÊM MỤC</div>
+        <div class="more-grid" id="moreList"></div>
+    </div>
+</div>
+
+<!-- Confirm modal -->
+<div class="confirm-overlay" id="confirmOverlay">
+    <div class="more-scrim"></div>
+    <div class="confirm-box glass">
+        <h3 id="confirmTitle">Xác nhận?</h3>
+        <p id="confirmBody">Bạn có chắc chắn?</p>
+        <input type="text" id="confirmTextInput" class="field-input" hidden style="width:100%;padding:12px 14px;border-radius:11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--ink);font-size:14px;">
+        <div class="confirm-actions">
+            <button class="btn btn-ghost" id="confirmCancelBtn">Hủy</button>
+            <button class="btn btn-danger" id="confirmActionBtn">Xác nhận</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="notify-popup glass" id="notifyPopup">
+    <div class="np-ico">🔔</div>
+    <div class="np-text" id="notifyText">Có yêu cầu rút tiền mới!</div>
+</div>
+
+<script>
+/* ==========================================================
+   Đăng nhập admin qua API thật (thay cho check mật khẩu client-side cũ)
+   ========================================================== */
+
+/* ==========================================================
+   TIỆN ÍCH DÙNG CHUNG
+   ========================================================== */
+function val(id){ const el=document.getElementById(id); return el ? el.value.trim() : ''; }
+function setText(id,v){ const el=document.getElementById(id); if(el) el.textContent=v; }
+function escapeHTML(str){
+    return String(str==null?'':str).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function emptyState(msg){ return `<div class="empty-state">🌙 ${escapeHTML(msg)}</div>`; }
+function statusClass(s){ if(s==='Đã duyệt') return 'jade'; if(s==='Từ chối') return 'blood'; return 'gold'; }
+
+let toastTimer=null;
+function toast(msg, kind='gold'){
+    const el=document.getElementById('toast');
+    el.textContent=msg;
+    el.className='toast show toast-'+kind;
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>el.classList.remove('show'), 3200);
+}
+
+function confirmModal({title, body, danger=true, confirmLabel='Xác nhận', requireText=null}){
+    return new Promise(resolve=>{
+        const overlay=document.getElementById('confirmOverlay');
+        document.getElementById('confirmTitle').textContent=title;
+        document.getElementById('confirmBody').textContent=body;
+        const btn=document.getElementById('confirmActionBtn');
+        btn.textContent=confirmLabel;
+        btn.className='btn '+(danger?'btn-danger':'btn-success');
+        const input=document.getElementById('confirmTextInput');
+        if(requireText){
+            input.hidden=false; input.value='';
+            input.placeholder=`Nhập "${requireText}" để xác nhận`;
+            btn.disabled=true;
+            input.oninput=()=>{ btn.disabled = input.value.trim()!==requireText; };
+        } else {
+            input.hidden=true; input.oninput=null; btn.disabled=false;
+        }
+        overlay.classList.add('show');
+        function cleanup(result){
+            overlay.classList.remove('show');
+            btn.onclick=null;
+            document.getElementById('confirmCancelBtn').onclick=null;
+            resolve(result);
+        }
+        btn.onclick=()=>cleanup(true);
+        document.getElementById('confirmCancelBtn').onclick=()=>cleanup(false);
+    });
+}
+
+/* ==========================================================
+   CỔNG ĐĂNG NHẬP
+   ========================================================== */
+function shakeLogin(){
+    const card=document.getElementById('loginCard');
+    card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+    toast('❌ Sai mật khẩu admin','danger');
+}
+async function checkAdminPassword(){
+    const p=val('adminPassInput');
+    const btn=document.getElementById('loginSubmitBtn');
+    btn.disabled=true; btn.textContent='⏳ Đang kiểm tra...';
+    try{
+        await AdminAuth.login(p);
+        enterApp();
+    } catch(err){
+        shakeLogin();
+        document.getElementById('adminPassInput').value='';
+    } finally {
+        btn.disabled=false; btn.textContent='🔑 XÁC NHẬN';
+    }
+}
+function enterApp(){
+    const gate=document.getElementById('loginGate');
+    gate.classList.add('gate-leave');
+    setTimeout(()=>{
+        gate.hidden=true;
+        document.getElementById('appShell').hidden=false;
+        initApp();
+    }, 420);
+}
+document.getElementById('loginSubmitBtn').addEventListener('click', checkAdminPassword);
+document.getElementById('adminPassInput').addEventListener('keydown', e=>{ if(e.key==='Enter') checkAdminPassword(); });
+
+/* ==========================================================
+   ĐIỀU HƯỚNG (sidebar + bottom nav + morph indicator)
+   ========================================================== */
+const SECTIONS=[
+    {id:'dashboard',   label:'Tổng quan', icon:'📊', primary:true},
+    {id:'users',       label:'Người chơi', icon:'💰', primary:true},
+    {id:'giftcodes',   label:'Giftcode',  icon:'🎁', primary:true},
+    {id:'transactions',label:'Giao dịch', icon:'🧾', primary:true},
+    {id:'questions',   label:'Câu hỏi',   icon:'📜'},
+    {id:'leaderboard', label:'Xếp hạng',  icon:'🏆'},
+    {id:'chat',        label:'Chat',      icon:'💬'},
+    {id:'system',      label:'Hệ thống',  icon:'🗑️'},
+    {id:'settings',    label:'Cài đặt',   icon:'⚙️'},
+];
+let currentSection='dashboard';
+const loadedSections=new Set();
+
+function buildNav(){
+    const sideNav=document.getElementById('sideNav');
+    SECTIONS.forEach(s=>{
+        const btn=document.createElement('button');
+        btn.className='nav-item'+(s.id==='dashboard'?' active':'');
+        btn.dataset.section=s.id;
+        btn.innerHTML=`<span class="ico">${s.icon}</span><span class="lbl">${s.label}</span>`;
+        btn.addEventListener('click',()=>switchSection(s.id));
+        sideNav.appendChild(btn);
+    });
+
+    const bottomNav=document.getElementById('bottomNav');
+    SECTIONS.filter(s=>s.primary).forEach(s=>{
+        const btn=document.createElement('button');
+        btn.className='bn-item'+(s.id==='dashboard'?' active':'');
+        btn.dataset.section=s.id;
+        btn.innerHTML=`<span class="ico">${s.icon}</span><span class="lbl">${s.label}</span>`;
+        btn.addEventListener('click',()=>switchSection(s.id));
+        bottomNav.appendChild(btn);
+    });
+    const moreBtn=document.createElement('button');
+    moreBtn.className='bn-item'; moreBtn.id='bnMoreBtn';
+    moreBtn.innerHTML=`<span class="ico">⋯</span><span class="lbl">Thêm</span>`;
+    moreBtn.addEventListener('click', toggleMoreSheet);
+    bottomNav.appendChild(moreBtn);
+
+    const moreList=document.getElementById('moreList');
+    SECTIONS.filter(s=>!s.primary).forEach(s=>{
+        const item=document.createElement('button');
+        item.className='more-item';
+        item.innerHTML=`<span class="ico">${s.icon}</span><span class="lbl">${s.label}</span>`;
+        item.addEventListener('click',()=>{ switchSection(s.id); closeMoreSheet(); });
+        moreList.appendChild(item);
+    });
+
+    requestAnimationFrame(()=>{
+        moveIndicator(document.querySelector('.nav-item[data-section="dashboard"]'),'side');
+        const bnActive=document.querySelector('.bn-item[data-section="dashboard"]');
+        if(bnActive) moveIndicator(bnActive,'bottom');
+    });
+}
+
+function moveIndicator(el, which){
+    if(!el) return;
+    if(which==='side'){
+        const ind=document.getElementById('navIndicator');
+        ind.style.transform=`translateY(${el.offsetTop}px)`;
+        ind.style.height=el.offsetHeight+'px';
+    } else {
+        const ind=document.getElementById('bnIndicator');
+        ind.style.opacity='1';
+        ind.style.transform=`translateX(${el.offsetLeft}px)`;
+        ind.style.width=el.offsetWidth+'px';
+    }
+}
+
+function switchSection(id){
+    closeMoreSheet();
+    if(id===currentSection) return;
+    const oldPanel=document.querySelector(`.panel[data-panel="${currentSection}"]`);
+    const newPanel=document.querySelector(`.panel[data-panel="${id}"]`);
+    if(!newPanel) return;
+    if(oldPanel) oldPanel.classList.remove('active');
+    newPanel.classList.add('active');
+    currentSection=id;
+
+    document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active', b.dataset.section===id));
+    document.querySelectorAll('.bn-item[data-section]').forEach(b=>b.classList.toggle('active', b.dataset.section===id));
+
+    moveIndicator(document.querySelector(`.nav-item[data-section="${id}"]`),'side');
+    const bnActive=document.querySelector(`.bn-item[data-section="${id}"]`);
+    if(bnActive){ moveIndicator(bnActive,'bottom'); }
+    else{ document.getElementById('bnIndicator').style.opacity='0'; }
+
+    const meta=SECTIONS.find(s=>s.id===id);
+    document.getElementById('topbarTitle').textContent=meta?meta.label:'';
+
+    if(!loadedSections.has(id)){
+        loadedSections.add(id);
+        if(SECTION_INIT[id]) SECTION_INIT[id]();
+    }
+}
+
+function toggleMoreSheet(){ document.getElementById('moreSheet').classList.toggle('show'); }
+function closeMoreSheet(){ document.getElementById('moreSheet').classList.remove('show'); }
+document.getElementById('moreScrim').addEventListener('click', closeMoreSheet);
+
+window.addEventListener('resize', ()=>{
+    const activeSide=document.querySelector('.nav-item.active');
+    const activeBn=document.querySelector('.bn-item.active');
+    if(activeSide) moveIndicator(activeSide,'side');
+    if(activeBn) moveIndicator(activeBn,'bottom');
+});
+
+document.getElementById('logoutBtnSide').addEventListener('click', doLogout);
+document.getElementById('logoutBtnSettings').addEventListener('click', doLogout);
+function doLogout(){
+    confirmModal({title:'Đăng xuất khỏi Admin?', body:'Bạn sẽ cần nhập lại mật khẩu để quay lại trang quản trị.', danger:false, confirmLabel:'Đăng xuất'}).then(ok=>{
+        if(!ok) return;
+        AdminAuth.logout();
+        location.reload();
+    });
+}
+
+/* ==========================================================
+   1. DASHBOARD
+   ========================================================== */
+async function initDashboard(){
+    try{
+        const stats = await apiFetch('GET', '/api/users/admin/dashboard-stats', undefined, {admin:true});
+        setText('statUsers', stats.userCount.toLocaleString('vi-VN'));
+        setText('statGold', stats.totalGold.toLocaleString('vi-VN'));
+        setText('statPending', stats.pendingCount.toLocaleString('vi-VN'));
+        setText('statQuestions', stats.questionCount.toLocaleString('vi-VN'));
+        setText('statGiftcodes', stats.giftcodeCount.toLocaleString('vi-VN'));
+        setText('statMessages', stats.messageCount.toLocaleString('vi-VN'));
+    } catch(err){ toast('❌ Lỗi tải số liệu: '+err.message,'danger'); }
+
+    try{
+        const items = await apiFetch('GET', '/api/transactions/admin/recent?limit=6', undefined, {admin:true});
+        const wrap=document.getElementById('recentActivityList');
+        wrap.innerHTML='';
+        if(!items.length){ wrap.innerHTML=emptyState('Chưa có giao dịch nào.'); return; }
+        items.forEach(t=>{
+            wrap.insertAdjacentHTML('beforeend', `<div class="activity-row">
+                <div class="a-user">👤 ${escapeHTML(t.username)}</div>
+                <div class="a-amount num">${(t.gold||0).toLocaleString('vi-VN')} G</div>
+                <span class="badge badge-${statusClass(t.status)}">${escapeHTML(t.status||'—')}</span>
+            </div>`);
+        });
+    } catch(err){ /* đã báo lỗi ở trên */ }
+}
+
+/* ==========================================================
+   2. NGƯỜI CHƠI / GOLD
+   ========================================================== */
+document.getElementById('btnAddGold').addEventListener('click', ()=>adjustGold(1));
+document.getElementById('btnSubGold').addEventListener('click', ()=>adjustGold(-1));
+document.getElementById('btnLookupUser').addEventListener('click', lookupUser);
+
+async function adjustGold(sign){
+    const rawUser=val('targetUser');
+    if(!rawUser) return toast('⚠️ Vui lòng nhập tên tài khoản','warn');
+    const user=rawUser.toLowerCase();
+    const amount=parseInt(val('goldAmount'));
+    if(isNaN(amount)||amount<=0) return toast('⚠️ Nhập số Gold hợp lệ','warn');
+
+    try{
+        await apiFetch('POST', `/api/users/admin/${user}/gold`, {amount, direction: sign>0?'add':'subtract'}, {admin:true});
+        toast(`✅ Đã ${sign>0?'cộng':'trừ'} ${amount.toLocaleString('vi-VN')} Gold cho [${rawUser}]`, sign>0?'jade':'gold');
+        document.getElementById('goldAmount').value='';
+    } catch(err){
+        toast(`❌ ${err.message}`,'danger');
+    }
+}
+
+async function lookupUser(){
+    const raw=val('targetUser');
+    if(!raw) return toast('⚠️ Nhập tên tài khoản để tra cứu','warn');
+    const user=raw.toLowerCase();
+    const box=document.getElementById('userLookupResult');
+    box.innerHTML=`<div class="empty-state">⏳ Đang tra cứu...</div>`;
+    try{
+        const v = await apiFetch('GET', `/api/users/admin/lookup/${user}`, undefined, {admin:true});
+        box.innerHTML=`<div class="lookup-card">
+            <div class="lu-row"><span>👤 Tài khoản</span><b>${escapeHTML(v.username)}</b></div>
+            <div class="lu-row"><span>💰 Gold</span><b>${(v.gold||0).toLocaleString('vi-VN')}</b></div>
+            <div class="lu-row"><span>🕒 Rút gần nhất</span><b>${v.lastWithdrawDate?escapeHTML(v.lastWithdrawDate):'—'}</b></div>
+        </div>`;
+    } catch(err){
+        box.innerHTML=emptyState(`Không tìm thấy [${raw}]. Tài khoản chỉ được tạo khi đăng ký qua trang chủ.`);
+    }
+}
+
+/* ==========================================================
+   3. GIFTCODE
+   ========================================================== */
+document.getElementById('btnCreateGiftcode').addEventListener('click', createGiftcode);
+async function createGiftcode(){
+    const code=val('giftCode').toUpperCase();
+    const gold=parseInt(val('giftGold'));
+    const limit=parseInt(val('giftLimit'));
+    if(!code||code.length<3) return toast('⚠️ Mã code tối thiểu 3 ký tự','warn');
+    if(isNaN(gold)||gold<=0) return toast('⚠️ Nhập số Gold thưởng hợp lệ','warn');
+    if(isNaN(limit)||limit<0) return toast('⚠️ Nhập số lượt sử dụng hợp lệ','warn');
+    try{
+        await apiFetch('POST', '/api/giftcodes/admin', {code, gold, usageLimit:limit}, {admin:true});
+        toast(`🎉 Đã tạo Giftcode ${code}`,'jade');
+        document.getElementById('giftCode').value='';
+        document.getElementById('giftGold').value='';
+        document.getElementById('giftLimit').value='1';
+        loadGiftcodesList();
+    } catch(err){ toast('❌ '+err.message,'danger'); }
+}
+async function loadGiftcodesList(){
+    try{
+        const rows = await apiFetch('GET', '/api/giftcodes/admin', undefined, {admin:true});
+        const wrap=document.getElementById('giftcodesList');
+        wrap.innerHTML='';
+        setText('giftcodesCount', rows.length);
+        if(!rows.length){ wrap.innerHTML=emptyState('Chưa có giftcode nào.'); return; }
+        rows.forEach(r=>{
+            const unlimited = r.usage_limit===0;
+            wrap.insertAdjacentHTML('beforeend', `<div class="gc-row">
+                <div><div class="gc-code">${escapeHTML(r.code)}</div>
+                <div class="gc-meta">💰 ${(r.gold||0).toLocaleString('vi-VN')} · Dùng ${r.used_count||0}${unlimited?' (vô hạn)':'/'+r.usage_limit}</div></div>
+                <button class="btn btn-danger btn-xs" data-action="del-giftcode" data-code="${escapeHTML(r.code)}">🗑️</button>
+            </div>`);
+        });
+    } catch(err){ toast('❌ Lỗi tải giftcode: '+err.message,'danger'); }
+}
+function initGiftcodes(){ loadGiftcodesList(); }
+async function deleteGiftcode(code){
+    const ok = await confirmModal({title:`Xóa giftcode ${code}?`, body:'Người chơi sẽ không thể nhập mã này nữa.'});
+    if(!ok) return;
+    try{
+        await apiFetch('DELETE', `/api/giftcodes/admin/${code}`, undefined, {admin:true});
+        toast('✅ Đã xóa giftcode','jade');
+        loadGiftcodesList();
+    } catch(err){ toast('❌ '+err.message,'danger'); }
+}
+
+/* ==========================================================
+   4. GIAO DỊCH / RÚT TIỀN
+   ========================================================== */
+function formatTxRow(t, forInbox){
+    const time=new Date(t.created_at).toLocaleString('vi-VN');
+    if(forInbox){
+        const methodInfo = t.method==='Ngân hàng' ? `🏦 ${escapeHTML(t.bank_info||'Đang cập nhật')}` : `📱 ${escapeHTML(t.carrier||'Thẻ cào')}`;
+        return `<div class="inbox-item">
+            <div class="ii-top"><b>👤 ${escapeHTML(t.username)}</b><span class="ii-phone">${escapeHTML(t.phone||'Chưa có SĐT')}</span></div>
+            <div class="ii-amount">💰 ${(t.gold||0).toLocaleString('vi-VN')} <span class="ii-vnd">(${(t.vnd_amount||0).toLocaleString('vi-VN')} VNĐ)</span></div>
+            <div class="ii-method">${methodInfo}</div>
+            <div class="ii-time">🕒 ${time}</div>
+            <button class="btn btn-success btn-sm" data-action="approve" data-id="${t.id}">✅ Đã duyệt &amp; chuyển tiền</button>
+        </div>`;
+    }
+    return `<div class="tx-row">
+        <div class="tx-main"><b>👤 ${escapeHTML(t.username)}</b><span class="badge badge-${statusClass(t.status)}">${escapeHTML(t.status||'—')}</span></div>
+        <div class="tx-sub">💰 ${(t.gold||0).toLocaleString('vi-VN')} Gold · ${(t.vnd_amount||0).toLocaleString('vi-VN')} VNĐ · ${escapeHTML(t.method||'')}</div>
+        <div class="tx-time">${time}</div>
+        <div class="tx-actions">
+            <button class="btn btn-ghost btn-xs${t.status==='Đã duyệt'?' is-active':''}" data-action="tx-status" data-id="${t.id}" data-status="Đã duyệt">Đã duyệt</button>
+            <button class="btn btn-ghost btn-xs${t.status==='Từ chối'?' is-active':''}" data-action="tx-status" data-id="${t.id}" data-status="Từ chối">Từ chối</button>
+            <button class="btn btn-ghost btn-xs${(!t.status||t.status==='Chờ duyệt')?' is-active':''}" data-action="tx-status" data-id="${t.id}" data-status="Chờ duyệt">Chờ duyệt</button>
+        </div>
+    </div>`;
+}
+async function loadPendingTransactions(){
+    try{
+        const rows = await apiFetch('GET', '/api/transactions/admin/pending', undefined, {admin:true});
+        const list=document.getElementById('inboxList');
+        list.innerHTML='';
+        setText('pendingCount', rows.length);
+        if(!rows.length){ list.innerHTML=emptyState('Không có yêu cầu rút tiền nào đang chờ.'); return; }
+        rows.forEach(t=> list.insertAdjacentHTML('beforeend', formatTxRow(t, true)));
+    } catch(err){ toast('❌ Lỗi tải danh sách chờ duyệt: '+err.message,'danger'); }
+}
+async function loadRecentTransactions(){
+    try{
+        const rows = await apiFetch('GET', '/api/transactions/admin/recent?limit=30', undefined, {admin:true});
+        const wrap=document.getElementById('txList');
+        wrap.innerHTML='';
+        if(!rows.length){ wrap.innerHTML=emptyState('Chưa có giao dịch nào.'); return; }
+        rows.forEach(t=> wrap.insertAdjacentHTML('beforeend', formatTxRow(t, false)));
+    } catch(err){ toast('❌ Lỗi tải lịch sử giao dịch: '+err.message,'danger'); }
+}
+function initTransactions(){
+    loadPendingTransactions();
+    loadRecentTransactions();
+}
+async function approveWithdraw(id){
+    const ok = await confirmModal({title:'Xác nhận đã chuyển tiền?', body:'Yêu cầu sẽ được đánh dấu đã xử lý.', danger:false, confirmLabel:'Đã chuyển tiền'});
+    if(!ok) return;
+    try{
+        await apiFetch('PATCH', `/api/transactions/admin/${id}`, {status:'Đã duyệt'}, {admin:true});
+        toast('✅ Đã duyệt yêu cầu rút tiền','jade');
+        loadPendingTransactions(); loadRecentTransactions();
+    } catch(err){ toast('❌ '+err.message,'danger'); }
+}
+async function setTxStatus(id,status){
+    try{
+        await apiFetch('PATCH', `/api/transactions/admin/${id}`, {status}, {admin:true});
+        toast('✅ Đã cập nhật trạng thái: '+status,'jade');
+        loadPendingTransactions(); loadRecentTransactions();
+    } catch(err){ toast('❌ '+err.message,'danger'); }
+}
+
+/* ==========================================================
+   5. CÂU HỎI
+   ========================================================== */
+document.getElementById('btnAddQuestion').addEventListener('click', addQuestionByAdmin);
+document.getElementById('btnResetQuestions').addEventListener('click', resetAllQuestions);
+async function addQuestionByAdmin(){
+    const q=val('qText'), a=val('qA'), b=val('qB'), c=val('qC'), d=val('qD'), correct=document.getElementById('qCorrect').value;
+    if(!q||!a||!b||!c||!d) return toast('⚠️ Điền đầy đủ thông tin câu hỏi','warn');
+    try{
+        await apiFetch('POST', '/api/questions/admin', {question:q, a, b, c, d, correct}, {admin:true});
+        toast('✅ Đã thêm câu hỏi','jade');
+        ['qText','qA','qB','qC','qD'].forEach(id=>document.getElementById(id).value='');
+        loadQuestionsList();
+    } catch(err){ toast('❌ '+err.message,'danger'); }
+}
+async function loadQuestionsList(){
+    try{
+        const rows = await apiFetch('GET', '/api/questions/admin', undefined, {admin:true});
+        const wrap=document.getElementById('questionsList');
+        wrap.innerHTML='';
+        setText('questionsCount', rows.length);
+        if(!rows.length){ wrap.innerHTML=emptyState('Chưa có câu hỏi nào trên server.'); return; }
+        rows.forEach(r=>{
+            wrap.insertAdjacentHTML('beforeend', `<div class="qa-row">
+                <div class="qa-text"><b>${escapeHTML(r.question)}</b>
+                <div class="qa-opts">A) ${escapeHTML(r.option_a)} &nbsp; B) ${escapeHTML(r.option_b)} &nbsp; C) ${escapeHTML(r.option_c)} &nbsp; D) ${escapeHTML(r.option_d)}</div>
+                <div class="qa-correct">Đáp án đúng: ${escapeHTML(r.correct)}</div></div>
+                <button class="btn btn-danger btn-xs" data-action="del-question" data-key="${r.id}">🗑️</button>
+            </div>`);
+        });
+    } catch(err){ toast('❌ Lỗi tải câu hỏi: '+err.message,'danger'); }
+}
+function initQuestions(){ loadQuestionsList(); }
+async function deleteQuestion(id){
+    const ok = await confirmModal({title:'Xóa câu hỏi này?', body:'Câu hỏi sẽ bị xóa khỏi server ngay lập tức.'});
+    if(!ok) return;
+    try{
+        await apiFetch('DELETE', `/api/questions/admin/${id}`, undefined, {admin:true});
+        toast('✅ Đã xóa câu hỏi','jade');
+        loadQuestionsList();
+    } catch(err){ toast('❌ '+err.message,'danger'); }
+}
+async function resetAllQuestions(){
+    const ok = await confirmModal({title:'Xóa toàn bộ câu hỏi?', body:'Tất cả câu hỏi hiện có trên server sẽ bị xóa sạch.'});
+    if(!ok) return;
+    try{
+        await apiFetch('DELETE', '/api/questions/admin', undefined, {admin:true});
+        toast('✅ Đã xóa toàn bộ câu hỏi','jade');
+        loadQuestionsList();
+    } catch(err){ toast('❌ '+err.message,'danger'); }
+}
+
+/* ==========================================================
+   6. XẾP HẠNG
+   ========================================================== */
+function initLeaderboard(){
+    apiFetch('GET', '/api/leaderboard/top?limit=10').then(rows=>{
+        const wrap=document.getElementById('leaderboardList');
+        wrap.innerHTML='';
+        if(!rows.length){ wrap.innerHTML=emptyState('Chưa có dữ liệu xếp hạng.'); return; }
+        rows.forEach((r,i)=>{
+            const medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':('#'+(i+1));
+            wrap.insertAdjacentHTML('beforeend', `<div class="lb-row">
+                <div class="lb-rank">${medal}</div><div class="lb-user">${escapeHTML(r.username)}</div>
+                <div class="lb-score num">${(r.score||0).toLocaleString('vi-VN')} điểm</div>
+            </div>`);
+        });
+    }).catch(err=> toast('❌ Lỗi tải bảng xếp hạng: '+err.message,'danger'));
+}
+async function resetLeaderboard(){
+    const ok = await confirmModal({title:'Xóa bảng xếp hạng?', body:'Điểm số của toàn bộ người chơi sẽ được đưa về 0.'});
+    if(!ok) return;
+    try{
+        await apiFetch('DELETE', '/api/leaderboard/admin', undefined, {admin:true});
+        toast('✅ Đã xóa bảng xếp hạng','jade');
+        initLeaderboard();
+    } catch(err){ toast('❌ '+err.message,'danger'); }
+}
+
+/* ==========================================================
+   7. CHAT
+   ========================================================== */
+document.getElementById('btnResetChat').addEventListener('click', resetChat);
+function initChat(){
+    apiFetch('GET', '/api/messages/recent?limit=20').then(rows=>{
+        const wrap=document.getElementById('chatPreview');
+        wrap.innerHTML='';
+        setText('chatCount', rows.length);
+        if(!rows.length){ wrap.innerHTML=emptyState('Chưa có tin nhắn nào.'); return; }
+        rows.forEach(m=>{
+            const time = new Date(m.created_at).toLocaleTimeString('vi-VN', {hour:'2-digit',minute:'2-digit'});
+            wrap.insertAdjacentHTML('beforeend', `<div class="chat-line"><b>${escapeHTML(m.username)}</b>${escapeHTML(m.text)} <span style="color:var(--ink-faint);font-size:10.5px;">${time}</span></div>`);
+        });
+        wrap.scrollTop=wrap.scrollHeight;
+    }).catch(err=> toast('❌ Lỗi tải chat: '+err.message,'danger'));
+}
+async function resetChat(){
+    const ok = await confirmModal({title:'Xóa toàn bộ chat?', body:'Toàn bộ tin nhắn trong phòng chat sẽ bị xóa vĩnh viễn.'});
+    if(!ok) return;
+    try{
+        await apiFetch('DELETE', '/api/messages/admin', undefined, {admin:true});
+        toast('✅ Đã xóa toàn bộ chat','jade');
+        initChat();
+    } catch(err){ toast('❌ '+err.message,'danger'); }
+}
+
+/* ==========================================================
+   8. HỆ THỐNG (vùng nguy hiểm)
+   ========================================================== */
+document.getElementById('btnResetAllUsers').addEventListener('click', resetAllUsers);
+async function resetAllUsers(){
+    const ok = await confirmModal({title:'RESET TOÀN BỘ TÀI KHOẢN?', body:'Toàn bộ dữ liệu người chơi sẽ bị xóa vĩnh viễn và không thể khôi phục.', requireText:'RESETALL', confirmLabel:'XÓA VĨNH VIỄN'});
+    if(!ok) return;
+    try{
+        await apiFetch('DELETE', '/api/system/reset-all-users', undefined, {admin:true});
+        toast('✅ Đã reset toàn bộ tài khoản','jade');
+    } catch(err){ toast('❌ '+err.message,'danger'); }
+}
+
+/* ==========================================================
+   9. CÀI ĐẶT
+   ========================================================== */
+function decodeJwtPayload(token){
+    try{
+        const part = token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+        return JSON.parse(atob(part));
+    } catch(e){ return null; }
+}
+function initSettings(){
+    setText('setProjectId', API_BASE);
+    const payload = decodeJwtPayload(AdminAuth.getToken()||'');
+    setText('setLoginTime', payload && payload.iat ? new Date(payload.iat*1000).toLocaleString('vi-VN') : '—');
+}
+
+const SECTION_INIT={
+    users: ()=>{}, // form-only, không cần preload
+    giftcodes: initGiftcodes,
+    transactions: initTransactions,
+    questions: initQuestions,
+    leaderboard: initLeaderboard,
+    chat: initChat,
+    system: ()=>{},
+    settings: initSettings,
+};
+
+/* ==========================================================
+   ỦY QUYỀN SỰ KIỆN CHO CÁC NÚT ĐỘNG (được insertAdjacentHTML)
+   ========================================================== */
+document.addEventListener('click', e=>{
+    const approveBtn=e.target.closest('[data-action="approve"]');
+    if(approveBtn){ approveWithdraw(approveBtn.dataset.id); return; }
+    const txBtn=e.target.closest('[data-action="tx-status"]');
+    if(txBtn){ setTxStatus(txBtn.dataset.id, txBtn.dataset.status); return; }
+    const delQ=e.target.closest('[data-action="del-question"]');
+    if(delQ){ deleteQuestion(delQ.dataset.key); return; }
+    const delG=e.target.closest('[data-action="del-giftcode"]');
+    if(delG){ deleteGiftcode(delG.dataset.code); return; }
+});
+
+/* ==========================================================
+   THÔNG BÁO YÊU CẦU RÚT TIỀN MỚI (chuông đỏ)
+   Firebase cũ dùng child_added realtime; REST không có kiểu sự
+   kiện này nên đổi sang so sánh danh sách theo chu kỳ để phát
+   hiện yêu cầu MỚI xuất hiện.
+   ========================================================== */
+let notifyTimer=null;
+let seenPendingIds=null;
+async function pollForWithdrawRequests(){
+    try{
+        const rows = await apiFetch('GET', '/api/transactions/admin/pending', undefined, {admin:true});
+        const currentIds = new Set(rows.map(r=>r.id));
+        if(seenPendingIds){
+            const newOnes = rows.filter(r=>!seenPendingIds.has(r.id));
+            if(newOnes.length){
+                const data = newOnes[0];
+                document.getElementById('notifyText').innerHTML=`<b>${escapeHTML(data.username)}</b> vừa yêu cầu rút <b>${(data.gold||0).toLocaleString('vi-VN')}</b> (${(data.vnd_amount||0).toLocaleString('vi-VN')} VNĐ) qua ${escapeHTML(data.method||'')}`;
+                const popup=document.getElementById('notifyPopup');
+                popup.classList.add('show');
+                clearTimeout(notifyTimer);
+                notifyTimer=setTimeout(()=>popup.classList.remove('show'), 15000);
+            }
+        }
+        seenPendingIds = currentIds;
+    } catch(err){ /* im lặng, thử lại ở chu kỳ sau */ }
+}
+document.getElementById('notifyPopup').addEventListener('click', ()=>{
+    document.getElementById('notifyPopup').classList.remove('show');
+    switchSection('transactions');
+});
+
+/* ==========================================================
+   KHỞI ĐỘNG APP (sau khi đăng nhập thành công)
+   ========================================================== */
+function initApp(){
+    buildNav();
+    initDashboard();
+    pollForWithdrawRequests();
+    setInterval(pollForWithdrawRequests, 15000);
+
+    async function checkConnection(){
+        const dot=document.getElementById('connDot');
+        const lbl=document.getElementById('connLabel');
+        const set=document.getElementById('setConnStatus');
+        try{
+            await apiFetch('GET', '/api/health', undefined, {auth:false});
+            dot.classList.add('online'); lbl.textContent='Đã kết nối';
+            if(set) set.textContent='🟢 Online';
+        } catch(err){
+            dot.classList.remove('online'); lbl.textContent='Mất kết nối server';
+            if(set) set.textContent='🔴 Mất kết nối';
+        }
+    }
+    checkConnection();
+    setInterval(checkConnection, 15000);
+}
+
+/* Tự động vào thẳng app nếu phiên admin còn hiệu lực trong tab hiện tại */
+if(AdminAuth.isLoggedIn()){
+    document.getElementById('loginGate').hidden=true;
+    document.getElementById('appShell').hidden=false;
+    initApp();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang Chủ - Vương Quốc Gold</title>
+
+    <!-- API client dùng chung -->
+    <script src="assets/js/api-client.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body {
+            min-height: 100vh;
+            background: #0b0c10 url('assets/images/background/MaQRDinhMenh.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: white;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .sidebar {
+            width: 85px;
+            min-height: 100vh;
+            background: rgba(13, 14, 22, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 204, 0, 0.2);
+            padding: 15px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+            flex-shrink: 0;
+        }
+
+        .sidebar .logo-text {
+            color: #ffcc00;
+            font-size: 11px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255,204,0,0.3);
+            line-height: 1.2;
+        }
+
+        .nav-btn {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 10px 5px;
+            color: #aaa;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            min-height: 55px;
+        }
+        .nav-btn:hover { background: rgba(255, 255, 255, 0.2); transform: translateX(3px); color: white; }
+        .nav-btn.active { background: rgba(255, 204, 0, 0.2); border-color: #ffcc00; color: #ffcc00; }
+        .nav-btn .icon { font-size: 18px; }
+        .nav-btn .label { font-size: 9px; line-height: 1.1; }
+        .nav-btn.comingsoon { opacity: 0.5; cursor: not-allowed; }
+
+        .main-content {
+            flex: 1;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 0 auto;
+        }
+
+        .main-card {
+            width: 100%;
+            background: rgba(13, 14, 22, 0.92);
+            border: 2px solid rgba(255, 204, 0, 0.4);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.85);
+            text-align: center;
+        }
+
+        .title { 
+            font-size: 26px; 
+            font-weight: bold; 
+            color: #ffcc00; 
+            margin-bottom: 20px; 
+            text-shadow: 0 0 20px rgba(255,204,0,0.3);
+        }
+
+        #userInfoBox { display: none; justify-content: space-between; align-items: center; text-align: left; }
+        #userInfoBox .gold-display { font-size: 18px; font-weight: bold; color: #ffcc00; }
+        .btn-logout { background: #d63031; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+
+        .auth-tabs { display: flex; gap: 10px; margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .tab-btn { flex: 1; padding: 8px; background: none; border: none; color: #ccc; font-weight: bold; cursor: pointer; }
+        .tab-btn.active { color: #ffcc00; border-bottom: 2px solid #ffcc00; }
+
+        .form-group { margin-bottom: 12px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 4px; font-size: 12px; color: #aaa; }
+        .form-group input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #333; background: #252631; color: white; outline: none; }
+        .form-group input:focus { border-color: #ffcc00; }
+
+        .btn-submit { width: 100%; padding: 10px; border-radius: 8px; border: none; background: #ffcc00; color: #000; font-weight: bold; cursor: pointer; }
+        
+        /* BẢNG THÔNG BÁO SỰ KIỆN */
+        .event-board {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(46, 134, 222, 0.4);
+            text-align: left;
+        }
+        .event-board h4 { color: #2e86de; margin-bottom: 10px; font-size: 15px; }
+        .event-board ul { padding-left: 20px; color: #ddd; font-size: 13px; line-height: 1.8; }
+        .event-board ul li::marker { color: #ffcc00; }
+        .event-board .new { color: #ffcc00; font-weight: bold; background: rgba(255,204,0,0.2); padding: 0 5px; border-radius: 4px; font-size: 10px; }
+
+        /* KHU VỰC NHẬP GIFCODE */
+        .giftcode-area {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(255, 204, 0, 0.05);
+            border: 1px dashed #ffcc00;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        .giftcode-input-group {
+            display: flex;
+            gap: 10px;
+        }
+        .giftcode-input-group input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #222;
+            color: #fff;
+            text-transform: uppercase;
+        }
+        .giftcode-input-group button {
+            padding: 0 20px;
+            background: linear-gradient(135deg, #00b894, #0984e3);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* 👇 KHU VỰC MỚI: CỔNG GAME (4 MÁY CHỦ) */
+        .server-gate {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .server-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid #333;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: white;
+            text-align: center;
+        }
+        .server-btn:hover {
+            border-color: #ffcc00;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(255, 204, 0, 0.2);
+        }
+        .server-btn .s-icon { font-size: 28px; }
+        .server-btn .s-name { font-weight: bold; color: #ffcc00; margin-top: 5px; }
+        .server-btn .s-desc { font-size: 11px; color: #aaa; margin-top: 2px; }
+
+        @media (max-width: 700px) {
+            body { flex-direction: column; align-items: center; }
+            .sidebar { width: 100%; min-height: auto; flex-direction: row; flex-wrap: wrap; justify-content: center; position: relative; top: 0; }
+            .sidebar .logo-text { display: none; }
+            .nav-btn { width: auto; min-height: 40px; flex-direction: row; gap: 6px; }
+            .main-content { max-width: 100%; }
+            .giftcode-input-group { flex-direction: column; }
+            .server-gate { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo-text">👑<br>VƯƠNG<br>QUỐC<br>GOLD</div>
+        <a href="index.html" class="nav-btn active"><span class="icon">🏠</span><span class="label">Trang chủ</span></a>
+        <a href="game.html" class="nav-btn"><span class="icon">👑</span><span class="label">Server 1</span></a>
+        <a href="game2.html" class="nav-btn"><span class="icon">✊</span><span class="label">Server 2</span></a>
+        <a href="game3.html" class="nav-btn"><span class="icon">🎨</span><span class="label">Server 3</span></a>
+        <a href="game4.html" class="nav-btn"><span class="icon">⚔️</span><span class="label">Server 4</span></a>
+        <a href="chat.html" class="nav-btn"><span class="icon">💬</span><span class="label">Chat</span></a>
+        <a href="nap.html" class="nav-btn"><span class="icon">💳</span><span class="label">Nạp tiền</span></a>
+        <a href="doithuong.html" class="nav-btn"><span class="icon">🎁</span><span class="label">Đổi thưởng</span></a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <div class="main-card">
+            <div class="title">👑 VƯƠNG QUỐC GOLD</div>
+
+            <!-- User Info -->
+            <div id="userInfoBox">
+                <div>
+                    <div>👤 <b id="displayUsername" style="color: #00b894;">-</b></div>
+                    <div class="gold-display">💰 <span id="userGold">0</span> GOLD</div>
+                </div>
+                <button class="btn-logout" onclick="userLogout()">Đăng xuất</button>
+            </div>
+
+            <!-- Login/Register -->
+            <div id="authBox">
+                <div class="auth-tabs">
+                    <button class="tab-btn active" id="tabLoginBtn" onclick="switchTab('login')">Đăng Nhập</button>
+                    <button class="tab-btn" id="tabRegisterBtn" onclick="switchTab('register')">Đăng Ký</button>
+                </div>
+
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>Tên tài khoản</label>
+                        <input type="text" id="loginUser" required placeholder="Nhập tài khoản...">
+                    </div>
+                    <div class="form-group">
+                        <label>Mật khẩu</label>
+                        <input type="password" id="loginPass" required placeholder="Nhập mật khẩu...">
+                    </div>
+                    <button class="btn-submit" type="submit">🔑 ĐĂNG NHẬP</button>
+                </form>
+
+                <form id="registerForm" onsubmit="handleRegister(event)" style="display: none;">
+                    <div class="form-group">
+                        <label>Tên tài khoản mới</label>
+                        <input type="text" id="regUser" required placeholder="Chọn tài khoản...">
+                    </div>
+                    <div class="form-group">
+                        <label>Mật khẩu</label>
+                        <input type="password" id="regPass" required placeholder="Tạo mật khẩu...">
+                    </div>
+                    <button class="btn-submit" type="submit" style="background: #00b894;">✅ ĐĂNG KÝ</button>
+                </form>
+            </div>
+
+            <!-- BẢNG THÔNG BÁO SỰ KIỆN -->
+            <div class="event-board">
+                <h4>📢 TIN TỨC & SỰ KIỆN MỚI NHẤT</h4>
+                <ul>
+                    <li><span class="new">MỚI</span> Sự kiện "Vua Săn Gold" diễn ra từ 01/08 - 10/08. Nhận ngay 5,000 Gold khi nạp lần đầu!</li>
+                    <li><span class="new">HOT</span> Quà tặng Giftcode: Nhập code <b style="color: #ffcc00;">VIP1</b> để nhận 10,000 Gold tại ô Giftcode bên dưới!</li>
+                    <li>Cập nhật tính năng Đổi Thưởng qua Ngân hàng và Thẻ cào.</li>
+                    <li>Bảo trì hệ thống định kỳ vào 2:00 AM hàng ngày (Thời gian 5 phút).</li>
+                </ul>
+            </div>
+
+            <!-- Ô NHẬP GIFCODE -->
+            <div class="giftcode-area">
+                <div style="font-weight: bold; color: #ffcc00;">🎁 NHẬN QUÀ TỪ GIFCODE</div>
+                <div class="giftcode-input-group">
+                    <input type="text" id="giftcodeInput" placeholder="Nhập mã Giftcode tại đây (VD: VIP1)" maxlength="20">
+                    <button onclick="redeemGiftcode()">NHẬN</button>
+                </div>
+                <div id="giftcodeStatus" style="font-size: 13px; min-height: 20px; color: #aaa;">Nhập mã và bấm Nhận để cộng Gold</div>
+            </div>
+
+            <!-- 👇 KHU VỰC CHỌN MÁY CHỦ GAME MỚI -->
+            <div style="margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+                <h3 style="color: #ffcc00; margin-bottom: 15px;">🚀 CỔNG KẾT NỐI VÀO GAME</h3>
+                <div class="server-gate">
+                    <a href="game.html" class="server-btn">
+                        <div class="s-icon">👑</div>
+                        <div class="s-name">Máy chủ 1</div>
+                        <div class="s-desc">Ai Là Vua? (Quiz)</div>
+                    </a>
+                    <a href="game2.html" class="server-btn">
+                        <div class="s-icon">✊</div>
+                        <div class="s-name">Máy chủ 2</div>
+                        <div class="s-desc">Kéo Búa Bao (Cược Gold)</div>
+                    </a>
+                    <a href="game3.html" class="server-btn">
+                        <div class="s-icon">🎨</div>
+                        <div class="s-name">Máy chủ 3</div>
+                        <div class="s-desc">Bạn Vẽ Tôi Đoán</div>
+                    </a>
+                    <a href="game4.html" class="server-btn">
+                        <div class="s-icon">⚔️</div>
+                        <div class="s-name">Máy chủ 4</div>
+                        <div class="s-desc">MMORPG 2D (Đang xây dựng)</div>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function switchTab(type) {
+            document.getElementById('loginForm').style.display = type === 'login' ? 'block' : 'none';
+            document.getElementById('registerForm').style.display = type === 'register' ? 'block' : 'none';
+            document.getElementById('tabLoginBtn').classList.toggle('active', type === 'login');
+            document.getElementById('tabRegisterBtn').classList.toggle('active', type === 'register');
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const u = document.getElementById('regUser').value.trim();
+            const p = document.getElementById('regPass').value.trim();
+            if (u.length < 3 || p.length < 6) return alert('Tài khoản tối thiểu 3 ký tự, mật khẩu 6 ký tự!');
+            try {
+                await Auth.register(u, p);
+                alert('Đăng ký thành công! Nhận 100 Gold.');
+                renderAuthState();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('loginUser').value.trim();
+            const p = document.getElementById('loginPass').value.trim();
+            try {
+                await Auth.login(u, p);
+                renderAuthState();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        function userLogout() {
+            if (confirm('Đăng xuất?')) Auth.logout('index.html');
+        }
+
+        let goldPollTimer = null;
+
+        async function renderAuthState() {
+            if (Auth.isLoggedIn()) {
+                document.getElementById('authBox').style.display = 'none';
+                document.getElementById('userInfoBox').style.display = 'flex';
+                const cached = Auth.getCachedUser();
+                if (cached) {
+                    document.getElementById('displayUsername').innerText = cached.username;
+                    document.getElementById('userGold').innerText = (cached.gold || 0).toLocaleString('vi-VN');
+                }
+                try {
+                    const fresh = await Auth.refreshProfile();
+                    document.getElementById('displayUsername').innerText = fresh.username;
+                    document.getElementById('userGold').innerText = (fresh.gold || 0).toLocaleString('vi-VN');
+                } catch (err) {
+                    if (err.status === 401) Auth.logout('index.html'); // token hết hạn
+                }
+                if (!goldPollTimer) {
+                    // Thay cho db.ref(...).on('value') realtime cũ của Firebase: gold có thể
+                    // đổi do admin cộng/trừ hoặc đổi giftcode ở tab khác, nên cập nhật định kỳ.
+                    goldPollTimer = setInterval(async () => {
+                        try {
+                            const fresh = await Auth.refreshProfile();
+                            document.getElementById('userGold').innerText = (fresh.gold || 0).toLocaleString('vi-VN');
+                        } catch (e) {}
+                    }, 20000);
+                }
+            } else {
+                document.getElementById('authBox').style.display = 'block';
+                document.getElementById('userInfoBox').style.display = 'none';
+                if (goldPollTimer) { clearInterval(goldPollTimer); goldPollTimer = null; }
+            }
+        }
+
+        async function redeemGiftcode() {
+            const codeInput = document.getElementById('giftcodeInput').value.trim().toUpperCase();
+            const statusEl = document.getElementById('giftcodeStatus');
+
+            if (!Auth.isLoggedIn()) {
+                statusEl.style.color = '#ff6b6b';
+                statusEl.innerText = '❌ Vui lòng đăng nhập để nhận quà!';
+                return;
+            }
+            if (!codeInput || codeInput.length < 3) {
+                statusEl.style.color = '#ff6b6b';
+                statusEl.innerText = '❌ Mã Giftcode không hợp lệ!';
+                return;
+            }
+
+            statusEl.style.color = '#ffcc00';
+            statusEl.innerText = '⏳ Đang kiểm tra mã...';
+
+            try {
+                const result = await apiFetch('POST', '/api/giftcodes/redeem', { code: codeInput });
+                statusEl.style.color = '#2ecc71';
+                statusEl.innerText = `🎉 Chúc mừng! Bạn đã nhận được ${result.gold.toLocaleString('vi-VN')} GOLD từ mã ${codeInput}!`;
+                document.getElementById('userGold').innerText = result.newBalance.toLocaleString('vi-VN');
+                document.getElementById('giftcodeInput').value = '';
+                const cached = Auth.getCachedUser();
+                if (cached) { cached.gold = result.newBalance; Auth.setCachedUser(cached); }
+            } catch (err) {
+                statusEl.style.color = '#ff6b6b';
+                statusEl.innerText = '❌ ' + err.message;
+            }
+        }
+
+        renderAuthState();
+    </script>
+</body>
+</html>

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đổi Thưởng - Vương Quốc Gold</title>
+
+    <script src="assets/js/api-client.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body {
+            min-height: 100vh;
+            background: #0b0c10;
+            color: white;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            gap: 20px;
+            background-image: url('https://rehire-idealism-unseeing.ngrok-free.dev/vuongquocgold/magrdinhmenh.jpg');
+            background-size: cover;
+            background-attachment: fixed;
+        }
+
+        /* Sidebar trái */
+        .sidebar {
+            width: 85px;
+            min-height: 100vh;
+            background: rgba(13, 14, 22, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 204, 0, 0.2);
+            padding: 15px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+            flex-shrink: 0;
+        }
+
+        .sidebar .logo-text {
+            color: #ffcc00;
+            font-size: 11px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255,204,0,0.3);
+            line-height: 1.2;
+        }
+
+        .nav-btn {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 10px 5px;
+            color: #aaa;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            min-height: 55px;
+        }
+        .nav-btn:hover { background: rgba(255, 255, 255, 0.2); transform: translateX(3px); color: white; }
+        .nav-btn.active { background: rgba(255, 204, 0, 0.2); border-color: #ffcc00; color: #ffcc00; }
+        .nav-btn .icon { font-size: 18px; }
+        .nav-btn .label { font-size: 9px; line-height: 1.1; }
+        .nav-btn.comingsoon { opacity: 0.5; cursor: not-allowed; }
+
+        /* Nội dung chính */
+        .main-content {
+            flex: 1;
+            max-width: 650px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin: 0 auto;
+        }
+
+        .main-card {
+            background: rgba(13, 14, 22, 0.92);
+            border: 2px solid rgba(255, 204, 0, 0.4);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.85);
+        }
+
+        .title { 
+            font-size: 26px; 
+            font-weight: bold; 
+            color: #ffcc00; 
+            margin-bottom: 20px; 
+            text-align: center;
+            text-shadow: 0 0 20px rgba(255,204,0,0.3);
+        }
+
+        .gold-balance {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 204, 0, 0.2);
+        }
+        .gold-balance span {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ffcc00;
+        }
+
+        /* Form thông tin */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 6px; font-size: 14px; color: #ccc; font-weight: bold; }
+        .form-group input, .form-group select { 
+            width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #444; 
+            background: #222; color: white; font-size: 14px; outline: none; 
+            transition: 0.3s;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: #ffcc00; }
+        .form-group small { display: block; margin-top: 4px; color: #888; font-size: 12px; }
+
+        /* Phương thức */
+        .method-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .method-btn {
+            background: #222;
+            border: 2px solid #444;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .method-btn:hover { border-color: #ffcc00; transform: scale(1.02); }
+        .method-btn.active { border-color: #ffcc00; background: rgba(255, 204, 0, 0.1); }
+        .method-btn .icon { font-size: 30px; display: block; margin-bottom: 5px; }
+        .method-btn .name { font-weight: bold; color: #fff; }
+
+        /* Nút hành động */
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #ffcc00, #f57c00);
+            color: #000;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-submit:hover { transform: scale(1.02); opacity: 0.9; }
+        .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        .divider {
+            border: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #555, transparent);
+            margin: 20px 0;
+        }
+
+        /* Hộp thoại thông báo */
+        .noti-box {
+            display: none;
+            padding: 15px;
+            border-radius: 10px;
+            background: #1a1a2e;
+            border: 1px solid #f57c00;
+            color: #fff;
+            margin-top: 15px;
+        }
+        .noti-box.show { display: block; }
+        .noti-box.error { border-color: #d63031; color: #ff6b6b; }
+        .noti-box.success { border-color: #27ae60; color: #2ecc71; }
+
+        @media (max-width: 700px) {
+            body { flex-direction: column; padding: 10px; align-items: center; }
+            .sidebar { width: 100%; min-height: auto; flex-direction: row; flex-wrap: wrap; justify-content: center; position: relative; top: 0; }
+            .sidebar .logo-text { display: none; }
+            .nav-btn { width: auto; min-height: 40px; flex-direction: row; gap: 6px; }
+            .main-content { max-width: 100%; }
+            .method-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Menu dọc -->
+    <div class="sidebar">
+        <div class="logo-text">👑<br>VƯƠNG<br>QUỐC<br>GOLD</div>
+        <a href="index.html" class="nav-btn"><span class="icon">🏠</span><span class="label">Trang chủ</span></a>
+        <a href="chat.html" class="nav-btn"><span class="icon">💬</span><span class="label">Phòng chat</span></a>
+        <a href="game.html" class="nav-btn"><span class="icon">👑</span><span class="label">Ai là vua?</span></a>
+        <a href="nap.html" class="nav-btn"><span class="icon">💳</span><span class="label">Nạp tiền</span></a>
+        <a href="doithuong.html" class="nav-btn active"><span class="icon">🎁</span><span class="label">Đổi thưởng</span></a>
+    </div>
+
+    <!-- Nội dung chính -->
+    <div class="main-content">
+        <div class="main-card">
+            <div class="title">🎁 ĐỔI THƯỞNG / RÚT TIỀN</div>
+
+            <!-- Số dư -->
+            <div class="gold-balance">
+                💰 Số dư hiện tại: <span id="userGold">0</span> GOLD
+                <div style="font-size: 12px; color: #888; margin-top: 5px;">(Tối thiểu rút: <b>2,000,000 GOLD</b> -> 200,000 VNĐ)</div>
+            </div>
+
+            <!-- Bước 1: Xác minh thông tin -->
+            <h3 style="color: #ffcc00; margin-bottom: 10px;">📝 Bước 1: Xác minh thông tin</h3>
+            <div class="form-group">
+                <label>👤 Họ và Tên chính chủ:</label>
+                <input type="text" id="fullname" placeholder="Nhập họ tên (VD: Nguyễn Văn A)">
+            </div>
+            <div class="form-group">
+                <label>📞 Số điện thoại:</label>
+                <input type="text" id="phone" placeholder="Nhập số điện thoại (VD: 0987654321)">
+            </div>
+
+            <hr class="divider">
+
+            <!-- Bước 2: Phương thức -->
+            <h3 style="color: #ffcc00; margin-bottom: 10px;">💳 Bước 2: Chọn phương thức rút</h3>
+            <div class="method-grid">
+                <div class="method-btn active" id="mBank" onclick="selectMethod('bank')">
+                    <span class="icon">🏦</span>
+                    <span class="name">Ngân hàng</span>
+                    <span style="font-size: 11px; color: #aaa;">Phí 0đ - 5-10 phút</span>
+                </div>
+                <div class="method-btn" id="mCard" onclick="selectMethod('card')">
+                    <span class="icon">📱</span>
+                    <span class="name">Thẻ cào</span>
+                    <span style="font-size: 11px; color: #aaa;">Phí 15% - Tức thì</span>
+                </div>
+            </div>
+
+            <!-- Form chi tiết -->
+            <div id="bankDetails">
+                <div class="form-group">
+                    <label>Ngân hàng:</label>
+                    <select id="bankName">
+                        <option>BIDV</option>
+                        <option>Vietcombank</option>
+                        <option>VietinBank</option>
+                        <option>MB Bank</option>
+                        <option>Techcombank</option>
+                        <option>ACB</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Số tài khoản ngân hàng:</label>
+                    <input type="text" id="bankNumber" placeholder="Nhập số tài khoản">
+                </div>
+            </div>
+
+            <div id="cardDetails" style="display: none;">
+                <div class="form-group">
+                    <label>Nhà mạng:</label>
+                    <select id="carrier">
+                        <option>Viettel</option>
+                        <option>Mobifone</option>
+                        <option>Vinaphone</option>
+                    </select>
+                </div>
+            </div>
+
+            <hr class="divider">
+
+            <!-- Bước 3: Nhập số Gold -->
+            <h3 style="color: #ffcc00; margin-bottom: 10px;">💰 Bước 3: Nhập số Gold muốn rút</h3>
+            <div class="form-group">
+                <label>Số GOLD muốn quy đổi (Tối thiểu 2,000,000):</label>
+                <input type="number" id="withdrawAmount" placeholder="Ví dụ: 2000000" min="2000000">
+                <small>💡 Quy đổi: 10 Gold = 1 VNĐ. (Ví dụ: 2,000,000 Gold = 200,000 VNĐ)</small>
+            </div>
+
+            <!-- Nút xác nhận -->
+            <button class="btn-submit" id="btnWithdraw" onclick="handleWithdraw()">💸 XÁC NHẬN RÚT THƯỞNG</button>
+
+            <!-- Khung trạng thái -->
+            <div class="noti-box" id="statusBox"></div>
+        </div>
+    </div>
+
+    <script>
+        Auth.requireLogin('index.html');
+
+        // Hàm hiển thị thông báo
+        function showStatus(msg, type = "success") {
+            const box = document.getElementById("statusBox");
+            box.style.display = "block";
+            box.className = `noti-box show ${type}`;
+            box.innerText = msg;
+            setTimeout(() => { box.style.display = "none"; }, 10000);
+        }
+
+        // Cập nhật Gold lên giao diện
+        function updateGoldDisplay(gold) {
+            document.getElementById("userGold").innerText = Number(gold || 0).toLocaleString('vi-VN');
+        }
+        (async function initGold() {
+            const cached = Auth.getCachedUser();
+            if (cached) updateGoldDisplay(cached.gold);
+            try {
+                const fresh = await Auth.refreshProfile();
+                updateGoldDisplay(fresh.gold);
+            } catch (err) {
+                if (err.status === 401) Auth.logout('index.html');
+            }
+        })();
+
+        // Chuyển đổi phương thức
+        function selectMethod(type) {
+            document.getElementById('mBank').classList.remove('active');
+            document.getElementById('mCard').classList.remove('active');
+            
+            if (type === 'bank') {
+                document.getElementById('mBank').classList.add('active');
+                document.getElementById('bankDetails').style.display = 'block';
+                document.getElementById('cardDetails').style.display = 'none';
+            } else {
+                document.getElementById('mCard').classList.add('active');
+                document.getElementById('bankDetails').style.display = 'none';
+                document.getElementById('cardDetails').style.display = 'block';
+            }
+        }
+
+        // ================= XỬ LÝ RÚT TIỀN =================
+        async function handleWithdraw() {
+            const btn = document.getElementById("btnWithdraw");
+            btn.disabled = true;
+            btn.innerText = "⏳ ĐANG XỬ LÝ...";
+
+            const name = document.getElementById("fullname").value.trim();
+            const phone = document.getElementById("phone").value.trim();
+            const amount = parseInt(document.getElementById("withdrawAmount").value);
+
+            if (!name || name.length < 3) {
+                showStatus("❌ Vui lòng nhập đầy đủ Họ tên chính chủ của bạn!", "error");
+                resetBtn(); return;
+            }
+            if (!phone || phone.length < 9) {
+                showStatus("❌ Số điện thoại không hợp lệ. Vui lòng kiểm tra lại!", "error");
+                resetBtn(); return;
+            }
+            const MIN_WITHDRAW = 2000000;
+            if (!amount || amount < MIN_WITHDRAW) {
+                showStatus(`⚠️ Số Gold rút tối thiểu là ${MIN_WITHDRAW.toLocaleString('vi-VN')} GOLD!`, "error");
+                resetBtn(); return;
+            }
+
+            const method = document.getElementById('bankDetails').style.display !== 'none' ? 'Ngân hàng' : 'Thẻ cào';
+            let bankInfo = null, carrier = null;
+
+            if (method === 'Ngân hàng') {
+                const bank = document.getElementById("bankName").value;
+                const accNum = document.getElementById("bankNumber").value.trim();
+                if (!accNum || accNum.length < 5) {
+                    showStatus("❌ Vui lòng nhập đúng số tài khoản ngân hàng!", "error");
+                    resetBtn(); return;
+                }
+                bankInfo = `Ngân hàng: ${bank} - STK: ${accNum}`;
+            } else {
+                carrier = document.getElementById("carrier").value;
+            }
+
+            // Server tự kiểm tra số dư, giới hạn 1 lần/ngày, rồi trừ gold + ghi
+            // giao dịch atomic — không còn tách nhiều bước như bản Firebase cũ.
+            try {
+                const result = await apiFetch('POST', '/api/transactions/withdraw', {
+                    name, phone, method, bankInfo, carrier, goldAmount: amount
+                });
+                const fresh = await Auth.refreshProfile();
+                updateGoldDisplay(fresh.gold);
+                const quyDoi = Math.floor(amount / 10).toLocaleString('vi-VN');
+                showStatus(`✅ Yêu cầu rút ${amount.toLocaleString('vi-VN')} GOLD (${quyDoi} VNĐ) qua ${method} đã được gửi! Admin sẽ xác nhận sớm nhất.`, "success");
+                document.getElementById('withdrawAmount').value = '';
+                document.getElementById('bankNumber').value = '';
+            } catch (err) {
+                showStatus("❌ " + err.message, "error");
+            } finally {
+                resetBtn();
+            }
+        }
+
+        function resetBtn() {
+            document.getElementById("btnWithdraw").disabled = false;
+            document.getElementById("btnWithdraw").innerText = "💸 XÁC NHẬN RÚT THƯỞNG";
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server 2 - Kéo Búa Bao</title>
+    <script src="assets/js/api-client.js"></script>
+    <style>
+        body { background: #1a1a2e; color: white; font-family: Arial, sans-serif; text-align: center; padding: 20px; }
+        .game-box { background: #222; max-width: 400px; margin: 0 auto; padding: 20px; border-radius: 15px; border: 2px solid gold; }
+        h1 { color: #ffcc00; }
+        .gold-box { background: #333; padding: 10px; border-radius: 8px; margin-bottom: 20px; }
+        .choices button { font-size: 40px; padding: 15px 25px; margin: 10px; border: none; border-radius: 15px; cursor: pointer; background: #333; transition: 0.2s; }
+        .choices button:hover { transform: scale(1.1); background: #444; }
+        .result { font-size: 24px; margin: 20px 0; font-weight: bold; }
+        .win { color: #2ecc71; }
+        .lose { color: #e74c3c; }
+        .draw { color: #f1c40f; }
+        input { padding: 10px; border-radius: 5px; border: none; width: 80%; margin-bottom: 10px; }
+        .btn-bet { background: #e67e22; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+        .btn-back { margin-top: 20px; display: inline-block; padding: 10px 20px; background: #555; color: white; text-decoration: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="game-box">
+        <h1>✊ MÁY CHỦ 2: KÉO BÚA BAO</h1>
+        <div class="gold-box">💰 Số dư: <span id="userGoldDisplay">0</span> GOLD</div>
+        
+        <p style="margin-bottom: 10px;">Nhập số Gold muốn cược:</p>
+        <input type="number" id="betAmount" value="100" min="1">
+        <button class="btn-bet" onclick="playGame()">🎲 ĐẶT CƯỢC & CHƠI</button>
+
+        <div class="choices">
+            <button onclick="selectMove('👊')">👊</button>
+            <button onclick="selectMove('✋')">✋</button>
+            <button onclick="selectMove('✌️')">✌️</button>
+        </div>
+
+        <div id="resultDisplay" class="result">Chọn nước đi của bạn</div>
+
+        <a href="index.html" class="btn-back">⬅ Về Cổng Game</a>
+    </div>
+
+    <script>
+        if (!Auth.requireLogin('index.html')) { /* đã chuyển hướng */ }
+
+        let playerMove = "";
+
+        async function updateUI() {
+            try {
+                const me = await Auth.refreshProfile();
+                document.getElementById("userGoldDisplay").innerText = (me.gold || 0).toLocaleString('vi-VN');
+            } catch (err) {
+                if (err.status === 401) Auth.logout('index.html');
+            }
+        }
+        updateUI();
+
+        function selectMove(move) {
+            playerMove = move;
+            document.getElementById("resultDisplay").innerHTML = "Bạn chọn: " + move + ". Hãy bấm Đặt cược & Chơi!";
+        }
+
+        async function playGame() {
+            if (!playerMove) { alert("Vui lòng chọn Kéo, Búa hoặc Bao trước!"); return; }
+            const bet = parseInt(document.getElementById("betAmount").value);
+            if (isNaN(bet) || bet <= 0) { alert("Nhập số Gold cược hợp lệ!"); return; }
+
+            const btn = document.querySelector('.btn-bet');
+            btn.disabled = true;
+
+            // Server tự tính thắng/thua & tự cộng/trừ Gold — trình duyệt không
+            // còn tự quyết định kết quả rồi ghi thẳng số dư như bản cũ nữa,
+            // nên không thể sửa JS để tự cho mình thắng.
+            try {
+                const res = await apiFetch('POST', '/api/games/rps/play', { move: playerMove, betAmount: bet });
+                const resultDiv = document.getElementById("resultDisplay");
+                const colorClass = res.outcome === 'win' ? 'win' : (res.outcome === 'lose' ? 'lose' : 'draw');
+                const resultText = res.outcome === 'win' ? 'Thắng!' : (res.outcome === 'lose' ? 'Thua!' : 'Hòa!');
+                resultDiv.className = `result ${colorClass}`;
+                resultDiv.innerHTML = `Máy chọn: ${res.botMove} <br> ${resultText} <br> ${res.goldChange > 0 ? '+' : ''}${res.goldChange} GOLD`;
+                document.getElementById("userGoldDisplay").innerText = res.newGold.toLocaleString('vi-VN');
+                const cached = Auth.getCachedUser();
+                if (cached) { cached.gold = res.newGold; Auth.setCachedUser(cached); }
+            } catch (err) {
+                alert(err.message);
+            } finally {
+                playerMove = "";
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
